@@ -121,9 +121,7 @@ footer{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);font-si
     <label class="f">I am planning for
       <select id="path"><option value="degree">B.S. in Aerospace Engineering</option><option value="change">A change of major into Aerospace Engineering</option><option value="minor">The Aerospace Engineering minor</option></select>
     </label>
-    <label class="f" id="curMajorWrap" hidden>Current major
-      <select id="curMajor"><option>Mechanical Engineering</option><option>Another engineering major</option><option>Physics or Mathematics</option><option>Another major</option></select>
-    </label>
+    <div id="degreeOnly">
     <div class="row2">
       <label class="f">Catalog year
         <select id="catalog"><option>2026-27</option><option>2025-26</option></select>
@@ -163,6 +161,7 @@ footer{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);font-si
       <button type="button" class="btn" id="qBSME">BSME junior</button>
     </div>
     <div id="checks"></div>
+    </div>
   </form>
 
   <div class="panel" id="out">
@@ -173,17 +172,17 @@ footer{margin-top:28px;padding-top:10px;border-top:1px solid var(--line);font-si
         <li>If you are changing majors to a program in the College of Engineering but have not fully met the progression requirements for the upper division in the major, use the <a href="https://www.usf.edu/engineering/student-services/documents/major-declaration-form.pdf" target="_blank" rel="noopener">Major Declaration Form (PDF)</a>.</li>
         <li>If you have fully met the progression requirements for the upper division, use the <a href="https://www.usf.edu/engineering/student-services/documents/uldp-form.pdf" target="_blank" rel="noopener">Upper-Level Degree Progression (ULDP) Form (PDF)</a>. It lets you take the restricted upper-level classes, which are the ones "locked" on the flowchart.</li>
         <li>Review the <a href="https://www.usf.edu/engineering/student-services/documents/flowchart-bsae.pdf" target="_blank" rel="noopener">B.S. in Aerospace Engineering flowchart (PDF)</a> to see the course sequence and which classes are locked.</li>
-        <li>Email the completed form to both Dr. Ajit Mujumdar at <span class="addr">ajit@usf.edu</span> and Ms. Kaylee Dunn at <span class="addr">dunnk31@usf.edu</span>.</li>
+        <li>Email the completed form to Dr. Ajit Mujumdar at <span class="addr">ajit@usf.edu</span>, Ms. Kaylee Dunn at <span class="addr">dunnk31@usf.edu</span> and Ms. Maile Sinclair at <span class="addr">msinclair@usf.edu</span>.</li>
       </ol>
-      <button type="button" class="btn copyBoth">Copy both email addresses</button> <span class="copymsg"></span>
+      <button type="button" class="btn copyBoth">Copy all three email addresses</button> <span class="copymsg"></span>
     </div>
     <div class="apply" id="minorApply" hidden>
       <b>How to apply for the minor</b>
       <ol>
         <li>Download and complete the <a href="https://www.usf.edu/engineering/mae/documents/application-minor-aerospace-engineering.pdf" target="_blank" rel="noopener">Aerospace Engineering minor application (PDF)</a>.</li>
-        <li>Email the completed form to both Dr. Ajit Mujumdar at <span class="addr">ajit@usf.edu</span> and Ms. Kaylee Dunn at <span class="addr">dunnk31@usf.edu</span>.</li>
+        <li>Email the completed form to Dr. Ajit Mujumdar at <span class="addr">ajit@usf.edu</span>, Ms. Kaylee Dunn at <span class="addr">dunnk31@usf.edu</span> and Ms. Maile Sinclair at <span class="addr">msinclair@usf.edu</span>.</li>
       </ol>
-      <button type="button" class="btn copyBoth" id="copyAddr">Copy both email addresses</button> <span id="copyMsg" class="copymsg"></span>
+      <button type="button" class="btn copyBoth" id="copyAddr">Copy all three email addresses</button> <span id="copyMsg" class="copymsg"></span>
     </div>
     <div class="meet" id="meetAdvisor"><b>Please review this plan with an advisor before you register.</b> This planner is a guide to help you prepare for advising, not an official degree plan. Schedule a meeting with Ms. Maile Sinclair (<span class="addr">msinclair@usf.edu</span>) or Dr. Ajit Mujumdar (<span class="addr">ajit@usf.edu</span>) to confirm that the plan meets your degree requirements and fits your academic record.</div>
     <div class="offer"><b>Always check the live class schedule before you register.</b> Course offerings change from year to year based on enrollment requests, so a course usually offered in the fall may be offered in the spring, or the other way around. The core and elective course lists and the flowchart may not reflect the latest schedule. Before you register, confirm each course for your term in the official USF class schedule.</div>
@@ -341,11 +340,11 @@ function render(){
   const gv=document.getElementById("fgpa").value.trim(),fgpa=gv===""?null:+gv;
   const catalog=document.getElementById("catalog").value;
   const path=document.getElementById("path").value;
-  document.getElementById("curMajorWrap").hidden=path!=="change";
+  document.getElementById("degreeOnly").hidden=path!=="degree";
   document.getElementById("minorApply").hidden=path!=="minor";
   document.getElementById("changeApply").hidden=path!=="change";
   const showTerms=path==="degree";
-  document.getElementById("terms").hidden=!showTerms;document.getElementById("meetAdvisor").hidden=!showTerms;document.getElementById("legend").hidden=!showTerms;
+  document.getElementById("terms").hidden=!showTerms;document.getElementById("meetAdvisor").hidden=!showTerms;document.getElementById("legend").hidden=!showTerms;document.getElementById("summary").hidden=!showTerms;
   const inT=c=>path==="minor"?MINOR_SET.has(c[0]):c[6]!=="me";
   document.getElementById("planTitle").textContent=path==="minor"?"Aerospace Engineering minor":path==="change"?"Changing your major to Aerospace Engineering":"Recommended plan";
   let term=document.getElementById("startTerm").value;
@@ -381,11 +380,12 @@ function render(){
   if(!FOUND.every(f=>done.has(f))){
     alerts.push(["Restricted upper-division courses open after the foundation courses are complete and the student is admitted to the upper division. Still needed: "+FOUND.filter(f=>!done.has(f)).map(fmt).join(", ")+".","info"]);
   }
-  if(fgpa===null)alerts.push(["Enter your foundation math and science GPA to check the 3.0 needed for the upper division.","info"]);
+  if(path!=="degree"){}
+  else if(fgpa===null)alerts.push(["Enter your foundation math and science GPA to check the 3.0 needed for the upper division.","info"]);
   else if(fgpa<3.0){
     alerts.push(["A foundation GPA of "+fgpa.toFixed(2)+" is below the 3.0 needed for the upper division. The plan holds restricted courses, and this student should meet with an advisor.",""]);
   }
-  if(C.some(c=>inT(c)&&!have.has(c[0])))alerts.push(["Some courses could not be placed with these settings. Try a higher credit limit or include summers.",""]);
+  if(path==="degree"&&C.some(c=>inT(c)&&!have.has(c[0])))alerts.push(["Some courses could not be placed with these settings. Try a higher credit limit or include summers.",""]);
   alerts.push(["Statics and Dynamics need a C+ or better, and Thermodynamics I and Mechanics of Solids need a C or better, before the courses that follow them.","info"]);
   const grad=plan.length?plan[plan.length-1].term:"Complete";
   document.getElementById("summary").innerHTML=
@@ -400,7 +400,7 @@ function render(){
 }
 setDone([]);
 
-document.querySelectorAll(".copyBoth").forEach(btn=>btn.onclick=()=>{const t="ajit@usf.edu; dunnk31@usf.edu",m=btn.nextElementSibling;
+document.querySelectorAll(".copyBoth").forEach(btn=>btn.onclick=()=>{const t="ajit@usf.edu; dunnk31@usf.edu; msinclair@usf.edu",m=btn.nextElementSibling;
   try{navigator.clipboard.writeText(t).then(()=>m.textContent="Copied.",()=>m.textContent="Select the addresses above to copy them.")}catch(e){m.textContent="Select the addresses above to copy them."}});
 
 const tabs=[["tab-plan","view-plan"],["tab-ask","view-ask"]];
